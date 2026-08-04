@@ -1,0 +1,123 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block title %}Nhập điểm kết thúc học phần theo phách - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/final_score_entry.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div class="content final-score-content">
+    <div class="page-title">Nhập điểm kết thúc học phần theo phách</div>
+    <div class="page-subtitle">Nhập điểm theo số phách, ẩn thông tin sinh viên trong quá trình nhập điểm.</div>
+
+    {% if saved %}
+      <div class="final-message">Lưu điểm thành công.</div>
+    {% endif %}
+    {% if score_error %}
+      <div class="final-message final-error">Điểm nhập phải là số từ 0 đến 10.</div>
+    {% endif %}
+
+    <div class="final-layout">
+      <aside class="exam-list-panel">
+        <div class="panel-title">1. Danh sách túi bài được phân công</div>
+        <form class="exam-filter" method="get">
+          <div class="final-group">
+            <label>Mã Túi Phách</label>
+            <input type="text" value="{% if selected_bag %}{{ selected_bag.ma_tui_phach }}{% endif %}" readonly>
+          </div>
+          <div class="final-group">
+            <label>Tên Học Phần</label>
+            <input type="text" value="{% if selected_hoc_phan %}{{ selected_hoc_phan.ten_hoc_phan }}{% endif %}" readonly>
+          </div>
+          <div class="final-search">
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="Tìm kiếm nhanh bằng mã túi phách">
+            <span>🔍</span>
+          </div>
+        </form>
+
+        <table class="exam-list-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>MÃ TÚI PHÁCH</th>
+              <th>TÊN HỌC PHẦN</th>
+              <th>TRẠNG THÁI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in bag_rows %}
+              <tr class="{% if filters.tui_phach == row.tui_phach.ma_tui_phach %}is-selected{% endif %}" onclick="window.location.href='?tui_phach={{ row.tui_phach.ma_tui_phach }}'">
+                <td>{{ forloop.counter }}</td>
+                <td>{{ row.tui_phach.ma_tui_phach }}</td>
+                <td><span class="link-blue">{{ row.hoc_phan.ten_hoc_phan }}</span></td>
+                <td><span class="{{ row.status_class }}">{{ row.status }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td class="empty-row" colspan="4">Không có túi phách phù hợp.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </aside>
+
+      <section class="score-list-panel">
+        <div class="panel-title">Danh sách số phách và nhập điểm</div>
+        <form class="score-search-form" method="get">
+          <input type="hidden" name="tui_phach" value="{{ filters.tui_phach }}">
+          <div class="final-search wide">
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="Tìm kiếm bằng số phách">
+            <span>🔍</span>
+          </div>
+          {% if not input_locked %}
+            <button class="save-final-button" type="submit" form="final-score-phach-form">{% if is_teacher or not lan2_started %}Lưu điểm{% else %}Hoàn thành{% endif %}</button>
+          {% endif %}
+        </form>
+
+        <form id="final-score-phach-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="tui_phach" value="{{ filters.tui_phach }}">
+          <div class="final-table-wrapper">
+            <table class="final-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" aria-label="Chọn tất cả"></th>
+                  <th>STT</th>
+                  <th>SỐ PHÁCH</th>
+                  <th>NHẬP ĐIỂM</th>
+                  <th>CHÊNH LỆCH<br>2 LẦN NHẬP</th>
+                  <th>ĐIỂM CUỐI CÙNG</th>
+                  <th>GHI CHÚ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in phach_rows %}
+                  <tr>
+                    <td><input type="checkbox" aria-label="Chọn phách"></td>
+                    <td>{{ row.stt }}</td>
+                    <td>{{ row.ma_phach.so_phach|default:row.ma_phach.ma_phach }}</td>
+                    <td>
+                      {% if is_teacher %}
+                        <input class="final-score-input" type="number" min="0" max="10" step="0.1" name="lan1_{{ row.ma_phach.ma_phach }}" value="{{ row.lan1|unlocalize }}" {% if input_locked %}readonly{% endif %}>
+                      {% else %}
+                        <input class="final-score-input" type="number" min="0" max="10" step="0.1" name="lan2_{{ row.ma_phach.ma_phach }}" value="{{ row.lan2|unlocalize }}" {% if input_locked %}readonly{% endif %}>
+                      {% endif %}
+                    </td>
+                    <td><span class="difference-value">{% if row.difference != '' %}{{ row.difference|unlocalize }}{% else %}-{% endif %}</span></td>
+                    <td>
+                      <input class="final-score-input" type="number" min="0" max="10" step="0.1" name="final_{{ row.ma_phach.ma_phach }}" value="{{ row.final_score|unlocalize }}" {% if is_teacher or input_locked or not row.needs_final %}readonly{% endif %}>
+                    </td>
+                    <td><input class="final-note-input" type="text" readonly></td>
+                  </tr>
+                {% empty %}
+                  <tr><td class="empty-row" colspan="7">Không có số phách trong túi phách.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}

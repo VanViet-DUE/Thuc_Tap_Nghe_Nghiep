@@ -1,0 +1,102 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Danh sách ca thi - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/exam_session_list.css' %}">
+  <script defer src="{% static 'HTKT/js/exam_session_list.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="content">
+    <div class="page-title">Danh sách ca thi</div>
+    <div class="page-subtitle">Danh sách các ca thi đã và đang được tổ chức</div>
+
+    <form class="filter-bar" method="get">
+      <div class="filter-group">
+        <label for="hoc_ky">Học kỳ</label>
+        <select id="hoc_ky" name="hoc_ky">
+          <option value="">Tất cả học kỳ</option>
+          {% for hoc_ky in hoc_ky_options %}
+            <option value="{{ hoc_ky.ma_hoc_ky }}" {% if filters.hoc_ky == hoc_ky.ma_hoc_ky %}selected{% endif %}>{{ hoc_ky.ten_hoc_ky }} ({{ hoc_ky.nam_hoc }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="hoc_phan">Học phần</label>
+        <select id="hoc_phan" name="hoc_phan">
+          <option value="">Tất cả học phần</option>
+          {% for hoc_phan in hoc_phan_options %}
+            <option value="{{ hoc_phan.ma_hoc_phan }}" {% if filters.hoc_phan == hoc_phan.ma_hoc_phan %}selected{% endif %}>{{ hoc_phan.ma_hoc_phan }} - {{ hoc_phan.ten_hoc_phan }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="ngay_thi">Ngày thi</label>
+        <input id="ngay_thi" type="date" name="ngay_thi" value="{{ filters.ngay_thi }}">
+      </div>
+      <div class="filter-group">
+        <label for="khu_toa">Khu/Tòa</label>
+        <select id="khu_toa" name="khu_toa">
+          <option value="">Tất cả</option>
+          {% for khu_toa in khu_toa_options %}
+            <option value="{{ khu_toa }}" {% if filters.khu_toa == khu_toa %}selected{% endif %}>{{ khu_toa }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="gio_bat_dau">Giờ bắt đầu thi</label>
+        <select id="gio_bat_dau" name="gio_bat_dau">
+          <option value="">Tất cả</option>
+          {% for gio_bat_dau in gio_bat_dau_options %}
+            <option value="{{ gio_bat_dau|time:'H:i:s' }}" {% if filters.gio_bat_dau == gio_bat_dau|time:'H:i:s' %}selected{% endif %}>{{ gio_bat_dau|time:'H:i' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">Xem danh sách</button>
+      <a class="btn btn-secondary" href="{% url 'exam_session_list' %}">Xóa lọc</a>
+      <div class="search-box">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Tìm kiếm nhanh bằng mã ca thi, số phòng thi...">
+        <span class="icon">🔍</span>
+      </div>
+    </form>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>MÃ CA THI</th>
+            <th>TÊN HỌC PHẦN</th>
+            <th>NGÀY THI</th>
+            <th>GIỜ BẮT ĐẦU</th>
+            <th>GIỜ KẾT THÚC</th>
+            <th>PHÒNG THI</th>
+            <th>CÁN BỘ COI THI</th>
+            <th>TRẠNG THÁI CA THI</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr class="clickable-row" data-detail-url="{{ row.detail_url }}">
+              <td>{{ row.stt }}</td>
+              <td>{{ row.ma_ca_thi }}</td>
+              <td class="ten-hocphan">{{ row.hoc_phan.ma_hoc_phan }} - {{ row.hoc_phan.ten_hoc_phan }}</td>
+              <td>{{ row.ngay_thi|date:"d/m/Y" }}</td>
+              <td>{{ row.gio_bat_dau|time:"H:i" }}</td>
+              <td>{{ row.gio_ket_thuc|time:"H:i" }}</td>
+              <td>{{ row.phong_thi.ten_phong }}</td>
+              <td><span class="{{ row.attendance_class }}">{{ row.attendance_text }}</span></td>
+              <td><span class="{{ row.status_class }}">{{ row.status_text }}</span></td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td class="empty-row" colspan="9">Không có ca thi phù hợp với điều kiện lọc.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

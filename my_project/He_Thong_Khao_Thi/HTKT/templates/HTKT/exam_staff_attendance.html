@@ -1,0 +1,200 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Điểm danh cán bộ coi thi - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/exam_session_list.css' %}">
+  <link rel="stylesheet" href="{% static 'HTKT/css/exam_staff_attendance.css' %}">
+  <script defer src="{% static 'HTKT/js/exam_staff_attendance.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="content">
+    <div class="page-title">Điểm danh cán bộ coi thi</div>
+    <div class="page-subtitle">Danh sách cán bộ coi thi</div>
+
+    {% if saved %}
+      <div class="final-message">Cập nhật điểm danh cán bộ coi thi thành công.</div>
+    {% endif %}
+
+    <form class="filter-bar attendance-filter" method="get">
+      <div class="filter-group">
+        <label for="hoc-ky">Học kỳ</label>
+        <select id="hoc-ky" name="hoc_ky">
+          <option value="">Tất cả</option>
+          {% for hoc_ky in hoc_ky_options %}
+            <option value="{{ hoc_ky.ma_hoc_ky }}" {% if filters.hoc_ky == hoc_ky.ma_hoc_ky %}selected{% endif %}>{{ hoc_ky.ten_hoc_ky }} ({{ hoc_ky.nam_hoc }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group attendance-course">
+        <label for="hoc-phan">Học phần</label>
+        <select id="hoc-phan" name="hoc_phan">
+          <option value="">Tất cả</option>
+          {% for hoc_phan in hoc_phan_options %}
+            <option value="{{ hoc_phan.ma_hoc_phan }}" {% if filters.hoc_phan == hoc_phan.ma_hoc_phan %}selected{% endif %}>{{ hoc_phan.ma_hoc_phan }} - {{ hoc_phan.ten_hoc_phan }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group attendance-date">
+        <label for="ngay-thi">Ngày thi</label>
+        <input id="ngay-thi" type="date" name="ngay_thi" value="{{ filters.ngay_thi }}">
+      </div>
+      <div class="filter-group attendance-building">
+        <label for="khu-toa">Khu/Tòa</label>
+        <select id="khu-toa" name="khu_toa">
+          <option value="">Tất cả</option>
+          {% for khu_toa in khu_toa_options %}
+            <option value="{{ khu_toa }}" {% if filters.khu_toa == khu_toa %}selected{% endif %}>{{ khu_toa }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group attendance-time">
+        <label for="gio-bat-dau">Giờ bắt đầu thi</label>
+        <select id="gio-bat-dau" name="gio_bat_dau">
+          <option value="">Tất cả</option>
+          {% for gio in gio_bat_dau_options %}
+            <option value="{{ gio|time:'H:i:s' }}" {% if filters.gio_bat_dau == gio|time:'H:i:s' %}selected{% endif %}>{{ gio|time:'H:i' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">Xem danh sách</button>
+      <a class="btn btn-secondary" href="{% url 'exam_staff_attendance' %}">Xóa lọc</a>
+      <div class="search-box attendance-search">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Tìm kiếm nhanh bằng mã số giảng viên...">
+        <span class="icon">🔍</span>
+      </div>
+    </form>
+
+    <div class="table-wrapper attendance-table-wrapper">
+      <table class="attendance-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>MÃ</th>
+            <th>TÊN HỌC PHẦN</th>
+            <th>NGÀY THI</th>
+            <th>GIỜ BẮT ĐẦU</th>
+            <th>TÊN CÁN BỘ</th>
+            <th>NHIỆM VỤ</th>
+            <th>PHÒNG THI</th>
+            <th>ĐIỂM<br>DANH</th>
+            <th>ĐỔI CÁN BỘ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr data-attendance-row>
+              <td>{{ row.stt }}</td>
+              <td>{{ row.ma }}</td>
+              <td class="text-left">{{ row.ten_hoc_phan }}</td>
+              <td>{{ row.ngay_thi|date:'d/m/Y' }}</td>
+              <td>{{ row.gio_bat_dau|time:'H:i' }}</td>
+              <td>{{ row.ten_can_bo }}</td>
+              <td>{{ row.nhiem_vu }}</td>
+              <td><strong>{{ row.phong_thi }}</strong></td>
+              <td>
+                <form method="post" class="attendance-inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="attendance">
+                  <input type="hidden" name="phan_cong" value="{{ row.ma }}">
+                  <input type="hidden" name="checked" value="{% if row.is_attended %}0{% else %}1{% endif %}">
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button class="attendance-checkbox-button {% if row.is_attended %}is-checked{% endif %}" type="submit" aria-label="Điểm danh cán bộ"></button>
+                </form>
+              </td>
+              <td>
+                <button class="change-staff-btn" type="button" aria-label="Đổi cán bộ" data-change-staff data-assignment="{{ row.ma }}" data-staff-name="{{ row.ten_can_bo }}" data-staff-code="{{ row.ma_can_bo }}" data-room="{{ row.phong_thi }}">
+                  <svg class="change-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M0 0h24v24H0z" fill="none"></path>
+                    <path fill="#993232" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m.06 17v-2.01H12c-1.28 0-2.56-.49-3.54-1.46a5.006 5.006 0 0 1-.64-6.29l1.1 1.1c-.71 1.33-.53 3.01.59 4.13c.7.7 1.62 1.03 2.54 1.01v-2.14l2.83 2.83zm4.11-4.24l-1.1-1.1c.71-1.33.53-3.01-.59-4.13A3.48 3.48 0 0 0 12 8.5h-.06v2.15L9.11 7.83L11.94 5v2.02c1.3-.02 2.61.45 3.6 1.45c1.7 1.7 1.91 4.35.63 6.29"></path>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="10">Không có cán bộ coi thi phù hợp.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="staff-modal-backdrop" data-staff-modal aria-hidden="true">
+    <form class="staff-modal" method="post" data-change-staff-form>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="change_staff">
+      <input type="hidden" name="phan_cong" data-assignment-input>
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+      <div class="staff-modal-header">
+        <h2>Thay đổi cán bộ coi thi</h2>
+        <button class="staff-modal-close" type="button" data-staff-close>×</button>
+      </div>
+
+      <div class="staff-note">
+        <span class="staff-note-icon">!</span>
+        <span>Chỉ thay đổi cán bộ trong trường hợp khẩn cấp.</span>
+      </div>
+
+      <div class="staff-old-grid">
+        <div class="staff-field">
+          <label for="old-staff-name">Tên cán bộ coi thi cũ</label>
+          <input id="old-staff-name" type="text" data-old-staff-name readonly>
+        </div>
+        <div class="staff-field">
+          <label for="old-staff-code">Mã giảng viên</label>
+          <input id="old-staff-code" type="text" data-old-staff-code readonly>
+        </div>
+        <div class="staff-field staff-room-field">
+          <label for="old-room">Phòng thi</label>
+          <input id="old-room" type="text" data-old-room readonly>
+        </div>
+      </div>
+
+      <div class="staff-search-modal">
+        <input type="text" placeholder="Tìm kiếm nhanh bằng mã số hoặc tên giảng viên.." data-staff-search>
+        <span>⌕</span>
+      </div>
+
+      <div class="staff-new-grid">
+        <div class="staff-field">
+          <label for="new-staff-code">Cán bộ coi thi mới</label>
+          <select id="new-staff-code" name="new_staff_code" data-new-staff-select required>
+            {% for staff in staff_options %}
+              <option value="{{ staff.ma_giang_vien }}" data-name="{{ staff.ho_ten }}">{{ staff.ma_giang_vien }} - {{ staff.ho_ten }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="staff-field">
+          <label for="change-reason">Lý do thay đổi</label>
+          <input id="change-reason" name="reason" type="text" value="Thay đổi cán bộ coi thi">
+        </div>
+        <button class="staff-change-submit" type="button" data-staff-change-submit>Đổi</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="staff-dialog-backdrop" data-confirm-modal aria-hidden="true">
+    <div class="staff-dialog confirm-dialog">
+      <button class="staff-dialog-close" type="button" data-confirm-close>×</button>
+      <div class="confirm-icon">?</div>
+      <div class="staff-dialog-title">Xác nhận đổi cán bộ coi thi</div>
+      <div class="staff-dialog-message">Bạn có chắc muốn thay đổi cán bộ coi thi<br>không?</div>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" type="button" data-confirm-cancel>Hủy</button>
+        <button class="confirm-submit" type="button" data-confirm-submit>Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="staff-dialog-backdrop" data-success-modal aria-hidden="true">
+    <div class="staff-dialog success-dialog">
+      <button class="staff-dialog-close" type="button" data-success-close>×</button>
+      <div class="success-icon">✓</div>
+      <div class="staff-dialog-title">Đổi cán bộ coi thi thành công</div>
+      <div class="staff-dialog-message">Cán bộ coi thi đã được thay thế thành công</div>
+    </div>
+  </div>
+{% endblock %}

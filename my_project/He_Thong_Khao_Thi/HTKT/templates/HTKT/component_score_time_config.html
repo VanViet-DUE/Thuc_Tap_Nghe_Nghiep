@@ -1,0 +1,99 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Cài đặt thời hạn nhập điểm thành phần - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/component_score_time_config.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div class="content config-content">
+    <div class="page-title">Cài đặt thời hạn nhập điểm thành phần</div>
+    <div class="page-subtitle">Cài đặt thời gian quy định giảng viên nhập điểm thành phần của sinh viên đúng thời hạn</div>
+
+    <form class="config-card" method="post">
+      {% csrf_token %}
+      <div class="card-title">Thông tin cấu hình</div>
+      {% if error %}
+        <div class="config-error">{{ error }}</div>
+      {% endif %}
+
+      <div class="config-grid">
+        <div class="config-group">
+          <label for="hoc_ky">Học kỳ</label>
+          <select id="hoc_ky" name="hoc_ky" required>
+            {% for hoc_ky in hoc_ky_options %}
+              <option value="{{ hoc_ky.ma_hoc_ky }}">{{ hoc_ky.ma_hoc_ky }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="config-group">
+          <label for="thoi_gian_bat_dau">Thời gian bắt đầu nhập</label>
+          <input id="thoi_gian_bat_dau" name="thoi_gian_bat_dau" type="datetime-local" required>
+        </div>
+        <div class="config-group">
+          <label for="thoi_gian_ket_thuc">Thời gian kết thúc nhập</label>
+          <input id="thoi_gian_ket_thuc" name="thoi_gian_ket_thuc" type="datetime-local" required>
+        </div>
+        <button class="save-button" type="submit">Lưu cấu hình</button>
+      </div>
+
+      <div class="manual-row">
+        <span>Mở đóng thủ công</span>
+        <label class="switch">
+          <input type="checkbox" name="mo_dong_thu_cong">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="config-group note-group">
+        <label for="ghi_chu">Ghi chú</label>
+        <textarea id="ghi_chu" name="ghi_chu" placeholder="Nhập ghi chú..."></textarea>
+      </div>
+
+      <div class="notice">
+        <span class="notice-icon">!</span>
+        <div>
+          <strong>Lưu ý:</strong>
+          <p>Thời gian nhập điểm thành phần phải hợp lệ</p>
+          <p>Thời gian sẽ tự đóng đúng khi hết hạn và có thể mở lại thủ công</p>
+        </div>
+      </div>
+    </form>
+
+    <div class="config-list-card">
+      <div class="card-title">Danh sách cấu hình</div>
+      <div class="table-wrapper config-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" aria-label="Chọn tất cả"></th>
+              <th>STT</th>
+              <th>HỌC KỲ</th>
+              <th>THỜI GIAN BẮT ĐẦU</th>
+              <th>THỜI GIAN KẾT THÚC</th>
+              <th>TÌNH TRẠNG</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in config_rows %}
+              <tr>
+                <td><input type="checkbox" aria-label="Chọn cấu hình"></td>
+                <td>{{ row.stt }}</td>
+                <td>{{ row.hoc_ky.ma_hoc_ky }}</td>
+                <td>{{ row.thoi_gian_bat_dau|date:"H:i:s d/m/Y" }}</td>
+                <td>{{ row.thoi_gian_ket_thuc|date:"H:i:s d/m/Y" }}</td>
+                <td><span class="{{ row.status_class }}">{{ row.status_text }}</span></td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td class="empty-row" colspan="6">Chưa có cấu hình thời gian nhập điểm thành phần.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

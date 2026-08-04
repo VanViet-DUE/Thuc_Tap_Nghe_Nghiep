@@ -1,0 +1,226 @@
+.config-content {
+  padding: 24px 34px;
+}
+
+.config-card,
+.config-list-card {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.config-card {
+  margin: 22px 0 12px;
+}
+
+.config-list-card {
+  min-height: 156px;
+}
+
+.card-title {
+  margin-bottom: 14px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.config-error {
+  margin: -4px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #e3a3a9;
+  border-radius: 4px;
+  background: #fff1f2;
+  color: #9f1d2b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 1fr 102px;
+  align-items: end;
+  gap: 16px;
+}
+
+.config-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.config-group label,
+.manual-row span {
+  color: #98a2b3;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.config-group input,
+.config-group select,
+.config-group textarea {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid #333;
+  border-radius: 3px;
+  background: #fff;
+  color: #344054;
+  font-size: 12px;
+}
+
+.save-button {
+  height: 32px;
+  border: 0;
+  border-radius: 3px;
+  background: #a72732;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.manual-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 14px 0 8px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  border-radius: 22px;
+  background: #d0d5dd;
+  transition: 0.2s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: #1f2937;
+  transition: 0.2s;
+}
+
+.switch input:checked + .slider {
+  background: #b7dfc4;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(18px);
+  background: #2e7d32;
+}
+
+.note-group textarea {
+  min-height: 52px;
+  resize: vertical;
+}
+
+.notice {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #b7dfc4;
+  border-radius: 6px;
+  background: #edf8ef;
+  color: #348348;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.notice-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 20px;
+  border: 2px solid #46b96b;
+  border-radius: 50%;
+  color: #46b96b;
+  font-weight: 900;
+}
+
+.notice p {
+  margin: 3px 0 0 28px;
+}
+
+.config-table-wrapper {
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+}
+
+.config-table-wrapper thead th {
+  background: #f7f8fa;
+  color: #667085;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 11px;
+}
+
+.config-table-wrapper tbody td {
+  border-bottom: 1px solid #edf0f4;
+  color: #344054;
+  font-size: 12px;
+}
+
+.config-table-wrapper input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+}
+
+.status-pending {
+  color: #2e7d32;
+  font-weight: 800;
+}
+
+.status-handled {
+  color: #155dfc;
+  font-weight: 800;
+}
+
+.status-denied {
+  color: #b42318;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .config-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .save-button {
+    width: 120px;
+  }
+}
+
+@media (max-width: 700px) {
+  .config-content {
+    padding: 18px 16px;
+  }
+
+  .config-grid {
+    grid-template-columns: 1fr;
+  }
+}

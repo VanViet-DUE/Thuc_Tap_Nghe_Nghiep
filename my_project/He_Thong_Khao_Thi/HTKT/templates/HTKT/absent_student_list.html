@@ -1,0 +1,252 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Danh sách sinh viên vắng thi - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/absent_student_list.css' %}">
+  <link rel="stylesheet" href="{% static 'HTKT/css/absent_student_detail.css' %}">
+  <script defer src="{% static 'HTKT/js/absent_student_list.js' %}"></script>
+  <script defer src="{% static 'HTKT/js/absent_student_detail.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="content absent-content">
+    <div class="page-title">Danh sách sinh viên vắng thi</div>
+    <div class="page-subtitle">Danh sách sinh viên vắng các học phần thi</div>
+
+    <div class="absent-panel">
+      <form class="filter-bar" method="get">
+        <div class="filter-group">
+          <label for="hoc_ky">Học kỳ</label>
+          <select id="hoc_ky" name="hoc_ky">
+            <option value="">Tất cả học kỳ</option>
+            {% for hoc_ky in hoc_ky_options %}
+              <option value="{{ hoc_ky.ma_hoc_ky }}" {% if filters.hoc_ky == hoc_ky.ma_hoc_ky %}selected{% endif %}>{{ hoc_ky.ten_hoc_ky }} ({{ hoc_ky.nam_hoc }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="ngay_thi">Ngày thi</label>
+          <input id="ngay_thi" type="date" name="ngay_thi" value="{{ filters.ngay_thi }}">
+        </div>
+        <div class="filter-group">
+          <label for="trang_thai">Trạng thái</label>
+          <select id="trang_thai" name="trang_thai">
+            <option value="">Chọn trạng thái</option>
+            {% for trang_thai in trang_thai_options %}
+              <option value="{{ trang_thai }}" {% if filters.trang_thai == trang_thai %}selected{% endif %}>{{ trang_thai }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Xem danh sách</button>
+        <a class="btn btn-secondary" href="{% url 'absent_student_list' %}">Xóa lọc</a>
+      </form>
+
+      <div class="table-wrapper absent-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>MÃ SINH VIÊN</th>
+              <th>TÊN SINH VIÊN</th>
+              <th>HỌC PHẦN VẮNG THI</th>
+              <th>NGÀY THI</th>
+              <th>LÝ DO VẮNG THI</th>
+              <th>ĐIỂM DANH</th>
+              <th>TRẠNG THÁI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr class="clickable-row" data-modal-id="{{ row.modal_id }}">
+                <td>{{ row.stt }}</td>
+                <td>{{ row.ma_sinh_vien }}</td>
+                <td>{{ row.ho_ten }}</td>
+                <td class="text-left">{{ row.hoc_phan }}</td>
+                <td>{{ row.ngay_thi|date:"d/m/Y" }}</td>
+                <td>{{ row.ly_do }}</td>
+                <td><span class="{{ row.diem_danh_class }}">{{ row.diem_danh }}</span></td>
+                <td><span class="{{ row.trang_thai_class }}">{{ row.trang_thai }}</span></td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td class="empty-row" colspan="8">Không có sinh viên vắng thi phù hợp với điều kiện lọc.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% for row in rows %}
+    <div class="detail-overlay {% if row.show_error or row.show_success %}is-open{% endif %}" id="{{ row.modal_id }}" aria-hidden="{% if row.show_error or row.show_success %}false{% else %}true{% endif %}">
+      <form class="detail-modal" method="post" action="{{ row.detail_url }}">
+        {% csrf_token %}
+        <div class="detail-header">
+          <h1>Chi tiết sinh viên vắng thi</h1>
+          <button class="close-link detail-close" type="button" aria-label="Đóng">×</button>
+        </div>
+        <fieldset class="detail-section">
+          <legend>Thông tin sinh viên vắng thi</legend>
+          <div class="detail-grid">
+            <div class="field-group">
+              <label>Mã sinh viên</label>
+              <input type="text" value="{{ row.ma_sinh_vien }}" readonly>
+            </div>
+            <div class="field-group">
+              <label>Tên sinh viên</label>
+              <input type="text" value="{{ row.ho_ten }}" readonly>
+            </div>
+            <div class="field-group">
+              <label>Học phần vắng thi</label>
+              <input type="text" value="{{ row.hoc_phan }}" readonly>
+            </div>
+            <div class="field-group">
+              <label>Ngày vắng thi</label>
+              <input type="text" value="{{ row.ngay_thi|date:'d/m/Y' }}" readonly>
+            </div>
+            <div class="field-group">
+              <label>Tình trạng vắng</label>
+              <select class="tinh-trang-vang" name="tinh_trang_vang">
+                <option value="">-</option>
+                <option value="co_phep" {% if row.selected_tinh_trang == 'co_phep' %}selected{% endif %}>Có xin phép</option>
+                <option value="khong_phep" {% if row.selected_tinh_trang == 'khong_phep' %}selected{% endif %}>Không phép</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Tình trạng xử lý</label>
+              <input class="status-field" type="text" value="{{ row.trang_thai }}" readonly>
+            </div>
+          </div>
+          <div class="field-group full-width">
+            <label>Lý do vắng thi</label>
+            <textarea name="ly_do_vang_thi" rows="3">{{ row.ly_do }}</textarea>
+          </div>
+        </fieldset>
+        <fieldset class="detail-section processing-section">
+          <legend>Thông tin xử lý</legend>
+          <div class="notice">
+            <span class="notice-icon">!</span>
+            <div>
+              <strong>Lưu ý:</strong>
+              <p>Nếu không có ca thi khả dụng để chuyển, hệ thống sẽ mặc định sinh viên thi lại vào kỳ tiếp theo</p>
+              <p>Hình thức xử lý chỉ áp dụng cho những sinh viên vắng có phép và được chấp nhận</p>
+            </div>
+          </div>
+          <div class="process-row">
+            <div class="field-group process-field">
+              <label>Hình thức xử lý</label>
+              <input class="hinh-thuc-xu-ly" type="text" value="-" readonly>
+              <input class="da-chuyen-ca" type="hidden" name="da_chuyen_ca" value="0">
+            </div>
+            <button class="transfer-button" type="button" data-transfer-modal-id="{{ row.transfer_modal_id }}">Chuyển ca thi sinh viên</button>
+          </div>
+        </fieldset>
+        <div class="detail-actions">
+          <button class="complete-button" type="submit">Hoàn thành</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="transfer-overlay" id="{{ row.transfer_modal_id }}" aria-hidden="true">
+      <form class="transfer-modal" method="post" action="{{ row.transfer_url }}">
+        {% csrf_token %}
+        <div class="transfer-header">
+          <h2>Chuyển ca thi sinh viên</h2>
+          <button class="close-link transfer-close" type="button" aria-label="Đóng">×</button>
+        </div>
+
+        <fieldset class="transfer-section">
+          <legend>Lịch thi hiện tại của sinh viên</legend>
+          <table class="transfer-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>TÊN HỌC PHẦN</th>
+                <th>NGÀY THI</th>
+                <th>GIỜ THI</th>
+                <th>DANH SÁCH LỚP THI</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for schedule in row.current_schedules %}
+                <tr>
+                  <td>{{ schedule.stt }}</td>
+                  <td>{{ schedule.hoc_phan }}</td>
+                  <td>{{ schedule.ngay_thi|date:"d/m/Y" }}</td>
+                  <td>{{ schedule.gio_thi }}</td>
+                  <td>{{ schedule.danh_sach_lop_thi }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="empty-row">Không có lịch thi hiện tại.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </fieldset>
+
+        <fieldset class="transfer-section">
+          <legend>Danh sách ca thi khả dụng</legend>
+          <table class="transfer-table available-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>TÊN HỌC PHẦN</th>
+                <th>NGÀY THI</th>
+                <th>GIỜ THI</th>
+                <th>DANH SÁCH LỚP THI</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for session in row.available_sessions %}
+                <tr>
+                  <td>{{ session.stt }}</td>
+                  <td>{{ session.ten_hoc_phan }}</td>
+                  <td>{{ session.ngay_thi|date:"d/m/Y" }}</td>
+                  <td>{{ session.gio_thi }}</td>
+                  <td>{{ session.danh_sach_lop_thi }}</td>
+                  <td>
+                    <label class="transfer-choice">
+                      <input type="radio" name="ma_ca_thi" value="{{ session.ma_ca_thi }}">
+                      <span>Chuyển ca</span>
+                    </label>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="empty-row">Không có ca thi khả dụng.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </fieldset>
+
+        <div class="transfer-actions">
+          <button class="complete-button" type="submit">Hoàn thành</button>
+        </div>
+      </form>
+    </div>
+  {% endfor %}
+
+  {% if error_du_thi %}
+    <div class="error-overlay" id="error-overlay">
+      <div class="error-modal">
+        <button class="error-close" type="button" aria-label="Đóng">×</button>
+        <div class="error-icon">×</div>
+        <h2>Lỗi</h2>
+        <p>Vui lòng nhập thông tin xử lý sinh viên<br>vắng thi.</p>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if success_du_thi %}
+    <div class="success-overlay" id="success-overlay">
+      <div class="success-modal">
+        <button class="success-close" type="button" aria-label="Đóng">×</button>
+        <div class="success-icon">✓</div>
+        <h2>Thành công</h2>
+        <p>Đã chuyển ca thi sinh viên.</p>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

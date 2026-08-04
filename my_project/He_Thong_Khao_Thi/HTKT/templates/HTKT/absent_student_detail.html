@@ -1,0 +1,96 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Chi tiết sinh viên vắng thi - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/absent_student_detail.css' %}">
+  <script defer src="{% static 'HTKT/js/absent_student_detail.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="detail-page">
+    <form class="detail-modal" method="post">
+      {% csrf_token %}
+      <div class="detail-header">
+        <h1>Chi tiết sinh viên vắng thi</h1>
+        <a class="close-link" href="{% url 'absent_student_list' %}" aria-label="Đóng">×</a>
+      </div>
+
+      <fieldset class="detail-section">
+        <legend>Thông tin sinh viên vắng thi</legend>
+        <div class="detail-grid">
+          <div class="field-group">
+            <label>Mã sinh viên</label>
+            <input type="text" value="{{ sinh_vien.ma_sinh_vien }}" readonly>
+          </div>
+          <div class="field-group">
+            <label>Tên sinh viên</label>
+            <input type="text" value="{{ sinh_vien.ho_ten }}" readonly>
+          </div>
+          <div class="field-group">
+            <label>Học phần vắng thi</label>
+            <input type="text" value="{{ hoc_phan.ma_hoc_phan }} - {{ hoc_phan.ten_hoc_phan }}" readonly>
+          </div>
+          <div class="field-group">
+            <label>Ngày vắng thi</label>
+            <input type="text" value="{{ du_thi.ca_thi.lich_thi.ngay_thi|date:'d/m/Y' }}" readonly>
+          </div>
+          <div class="field-group">
+            <label>Tình trạng vắng</label>
+            <select id="tinh-trang-vang" name="tinh_trang_vang">
+              <option value="">-</option>
+              <option value="co_phep" {% if selected_tinh_trang == 'co_phep' %}selected{% endif %}>Có xin phép</option>
+              <option value="khong_phep" {% if selected_tinh_trang == 'khong_phep' %}selected{% endif %}>Không phép</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Tình trạng xử lý</label>
+            <input class="status-field" type="text" value="{{ du_thi.trang_thai|default:'Chờ Xử lý' }}" readonly>
+          </div>
+        </div>
+
+        <div class="field-group full-width">
+          <label>Lý do vắng thi</label>
+          <textarea name="ly_do_vang_thi" rows="3">{{ du_thi.ly_do_vang_thi }}</textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="detail-section processing-section">
+        <legend>Thông tin xử lý</legend>
+        <div class="notice">
+          <span class="notice-icon">!</span>
+          <div>
+            <strong>Lưu ý:</strong>
+            <p>Nếu không có ca thi khả dụng để chuyển, hệ thống sẽ mặc định sinh viên thi lại vào kỳ tiếp theo</p>
+            <p>Hình thức xử lý chỉ áp dụng cho những sinh viên vắng có phép và được chấp nhận</p>
+          </div>
+        </div>
+
+        <div class="process-row">
+          <div class="field-group process-field">
+            <label>Hình thức xử lý</label>
+            <input id="hinh-thuc-xu-ly" type="text" value="-" readonly>
+            <input id="da-chuyen-ca" type="hidden" name="da_chuyen_ca" value="0">
+          </div>
+          <button id="transfer-button" class="transfer-button" type="button">Chuyển ca thi sinh viên</button>
+        </div>
+      </fieldset>
+
+      <div class="detail-actions">
+        <button class="complete-button" type="submit">Hoàn thành</button>
+      </div>
+    </form>
+  </div>
+
+  {% if show_error %}
+    <div class="error-overlay" id="error-overlay">
+      <div class="error-modal">
+        <button class="error-close" type="button" aria-label="Đóng">×</button>
+        <div class="error-icon">×</div>
+        <h2>Lỗi</h2>
+        <p>Vui lòng nhập thông tin xử lý sinh viên<br>vắng thi.</p>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đăng nhập - VN-UK</title>
+  <link rel="stylesheet" href="{% static 'HTKT/css/login.css' %}">
+</head>
+<body>
+  <header class="login-header">
+    <img class="login-logo" src="{% static 'Picture/Logo.png' %}" alt="VN-UK">
+  </header>
+
+  <main class="login-main">
+    <form class="login-card" method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <h1>Đăng nhập</h1>
+      <p>Xác thực mật khẩu bảo mật để truy cập cổng giao dịch.</p>
+
+      {% if error %}
+        <div class="login-error">{{ error }}</div>
+      {% endif %}
+
+      <label for="username">Tài khoản truy cập</label>
+      <div class="input-wrap">
+        <span class="input-icon">♙</span>
+        <input id="username" name="username" type="text" value="{{ username|default:'' }}" autocomplete="username">
+      </div>
+
+      <label for="password">Mật khẩu</label>
+      <div class="input-wrap">
+        <span class="input-icon">▱</span>
+        <input id="password" name="password" type="password" autocomplete="current-password">
+      </div>
+
+      <button class="login-button" type="submit">ĐĂNG NHẬP <span>→</span></button>
+    </form>
+  </main>
+
+  <footer class="login-footer">@By_VanViet</footer>
+</body>
+</html>

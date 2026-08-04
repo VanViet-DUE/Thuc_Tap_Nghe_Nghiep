@@ -1,0 +1,196 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block title %}Nhập điểm thành phần - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/component_score_entry.css' %}">
+  <script defer src="{% static 'HTKT/js/component_score_entry.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="content score-entry-content">
+    <div class="page-title">Nhập điểm thành phần</div>
+    <div class="page-subtitle">Nhập và quản lý điểm thành phần của sinh viên theo các cột điểm đã cấu hình.</div>
+
+    {% if message %}
+      <div class="score-message">{{ message }}</div>
+    {% endif %}
+
+    <div class="score-layout">
+      <aside class="class-panel">
+        <div class="panel-title">1. Chọn lớp học phần</div>
+        <form class="class-filter" method="get">
+          <div class="filter-row">
+            <div class="score-group">
+              <label for="hoc_ky">Học kỳ</label>
+              <select id="hoc_ky" name="hoc_ky">
+                <option value="">Tất cả</option>
+                {% for hoc_ky in hoc_ky_options %}
+                  <option value="{{ hoc_ky.ma_hoc_ky }}" {% if filters.hoc_ky == hoc_ky.ma_hoc_ky %}selected{% endif %}>{{ hoc_ky.ten_hoc_ky }} ({{ hoc_ky.nam_hoc }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="score-group">
+              <label for="lop_hp">Học phần</label>
+              <select id="lop_hp" name="lop_hp">
+                {% for lop_hp in lop_hp_options %}
+                  <option value="{{ lop_hp.ma_lop_hp }}" {% if filters.lop_hp == lop_hp.ma_lop_hp %}selected{% endif %}>{{ lop_hp.hoc_phan.ten_hoc_phan }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="view-button" type="submit">Xem</button>
+          </div>
+        </form>
+
+        <table class="class-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>TÊN HỌC PHẦN</th>
+              <th>LỚP HỌC PHẦN</th>
+              <th>TRẠNG THÁI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in class_rows %}
+              <tr class="{% if filters.lop_hp == row.lop_hp.ma_lop_hp %}is-selected{% endif %}" onclick="window.location.href='?hoc_ky={{ filters.hoc_ky }}&lop_hp={{ row.lop_hp.ma_lop_hp }}'">
+                <td>{{ row.stt }}</td>
+                <td>{{ row.lop_hp.hoc_phan.ma_hoc_phan }} - {{ row.lop_hp.hoc_phan.ten_hoc_phan }}</td>
+                <td><span class="link-blue">{{ row.lop_hp.ma_lop_hp }}</span></td>
+                <td><span class="{{ row.status_class }}">{{ row.status }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td class="empty-row" colspan="4">Không có lớp học phần được phân công.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </aside>
+
+      <section class="student-panel">
+        <div class="panel-title">2. Danh sách sinh viên & nhập điểm</div>
+        <form class="student-toolbar" method="get">
+          <input type="hidden" name="hoc_ky" value="{{ filters.hoc_ky }}">
+          <input type="hidden" name="lop_hp" value="{{ filters.lop_hp }}">
+          <div class="search-box">
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="Tìm kiếm mã SV, tên sinh viên...">
+            <span>🔍</span>
+          </div>
+          <div class="score-group readonly-group">
+            <label>Học phần:</label>
+            <input type="text" value="{% if selected_class %}{{ selected_class.hoc_phan.ma_hoc_phan }}{% endif %}" readonly>
+          </div>
+          <div class="score-group readonly-group">
+            <label>Lớp học phần:</label>
+            <input type="text" value="{% if selected_class %}{{ selected_class.ma_lop_hp }}{% endif %}" readonly>
+          </div>
+          <button class="toolbar-button" id="download-template-button" type="button" data-download-url="{% if selected_class %}{% url 'component_score_template_download' %}?lop_hp={{ selected_class.ma_lop_hp }}{% endif %}" data-file-name="{% if selected_class %}Diem_thanh_phan_{{ selected_class.hoc_phan.ma_hoc_phan }}_{{ selected_class.hoc_ky.ma_hoc_ky }}_{{ selected_class.ma_lop_hp }}.xlsx{% endif %}">Tải mẫu Excel</button>
+          <button class="toolbar-button" id="open-upload-button" type="button">Nhập từ Excel</button>
+          <button class="save-score-button" type="submit" form="score-form" {% if not can_edit_scores %}disabled{% endif %}>Lưu điểm</button>
+        </form>
+
+        <form id="score-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="hoc_ky" value="{{ filters.hoc_ky }}">
+          <input type="hidden" name="lop_hp" value="{{ filters.lop_hp }}">
+          <div class="score-table-wrapper">
+            <table class="score-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" aria-label="Chọn tất cả"></th>
+                  <th>STT</th>
+                  <th>MÃ SINH VIÊN</th>
+                  <th>HỌ VÀ TÊN</th>
+                  {% for column in component_columns %}
+                    <th>{{ column.ten_cot_diem|upper }}</th>
+                  {% endfor %}
+                  <th>GHI CHÚ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in student_rows %}
+                  <tr>
+                    <td><input type="checkbox" aria-label="Chọn sinh viên"></td>
+                    <td>{{ row.stt }}</td>
+                    <td>{{ row.registration.sinh_vien.ma_sinh_vien }}</td>
+                    <td class="student-name">{{ row.registration.sinh_vien.ho_ten }}</td>
+                    {% for score in row.scores %}
+                      <td><input class="score-input" type="number" min="0" max="10" step="0.1" name="{{ score.field_name }}" value="{{ score.value|unlocalize }}" {% if not can_edit_scores %}readonly{% endif %}></td>
+                    {% endfor %}
+                    <td><input class="note-input" type="text" name="note_{{ row.registration.ma_dang_ky }}"></td>
+                  </tr>
+                {% empty %}
+                  <tr><td class="empty-row" colspan="6">Chưa có sinh viên hoặc chưa có cột điểm thành phần.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <iframe id="excel-download-frame" class="download-frame" title="Tải mẫu Excel"></iframe>
+
+  <div class="excel-success-overlay" id="excel-success-overlay" aria-hidden="true">
+    <div class="excel-success-modal">
+      <button class="excel-success-close" type="button" aria-label="Đóng">×</button>
+      <div class="excel-success-icon">✓</div>
+      <h2>Tải file Excel thành công!</h2>
+      <p>File danh sách điểm đã được tải xuống.</p>
+      <div class="excel-file-name" id="excel-file-name"></div>
+      <button class="excel-close-button" type="button">Đóng</button>
+    </div>
+  </div>
+
+  <div class="excel-upload-overlay {% if request.GET.excel_error or request.GET.excel_success %}is-open{% endif %}" id="excel-upload-overlay" aria-hidden="{% if request.GET.excel_error or request.GET.excel_success %}false{% else %}true{% endif %}">
+    <form class="excel-upload-modal" method="post" action="{% url 'component_score_excel_upload' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="lop_hp" value="{% if selected_class %}{{ selected_class.ma_lop_hp }}{% endif %}">
+      <div class="excel-upload-header">
+        <h2>Nhập điểm từ file Excel</h2>
+        <button class="excel-upload-close" type="button" aria-label="Đóng">×</button>
+      </div>
+      {% if request.GET.excel_error %}
+        <div class="excel-upload-error">
+          {% if request.GET.excel_error == 'format' %}
+            File Excel không đúng định dạng mẫu của hệ thống.
+          {% elif request.GET.excel_error == 'extract' %}
+            Không trích xuất được điểm từ file Excel.
+          {% else %}
+            Vui lòng chọn file .xlsx hợp lệ, dung lượng tối đa 5MB.
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if request.GET.excel_success %}
+        <div class="excel-upload-success">Đã trích xuất và lưu {{ request.GET.excel_success }} ô điểm.</div>
+      {% endif %}
+      <label class="excel-drop-zone" for="excel-file-input">
+        <span class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M24.5 48H19a13 13 0 0 1-1.4-25.9A17 17 0 0 1 49 28.1A10.5 10.5 0 0 1 48.5 49H40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 48V22m0 0L22 32m10-10l10 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <strong>Kéo & thả file Excel vào đây</strong>
+        <span>hoặc</span>
+        <span class="choose-file-button">Chọn file từ máy tính</span>
+        <small id="selected-excel-name">Chỉ chấp nhận file .xlsx, dung lượng tối đa 5MB</small>
+      </label>
+      <input id="excel-file-input" class="excel-file-input" type="file" name="excel_file" accept=".xlsx">
+      <div class="notice upload-notice">
+        <span class="notice-icon">!</span>
+        <div>
+          <strong>Lưu ý:</strong>
+          <p>File Excel phải đúng định dạng mẫu của hệ thống.</p>
+          <p>Mỗi dòng tương ứng với một sinh viên.</p>
+        </div>
+      </div>
+      <div class="excel-upload-actions">
+        <button class="cancel-upload-button" type="button">Hủy</button>
+        <button class="upload-submit-button" type="submit" {% if not can_edit_scores %}disabled{% endif %}>Tải lên</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

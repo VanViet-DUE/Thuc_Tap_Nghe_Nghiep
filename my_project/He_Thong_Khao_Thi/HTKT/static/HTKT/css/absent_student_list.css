@@ -1,0 +1,108 @@
+.absent-content {
+  padding-top: 18px;
+}
+
+.absent-panel {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 22px 16px 58px;
+  margin-top: 14px;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 185px;
+}
+
+.filter-group label {
+  font-size: 11px;
+  color: #8a94a6;
+}
+
+.filter-group select,
+.filter-group input[type="date"] {
+  height: 30px;
+  padding: 5px 9px;
+  border: 1px solid #808895;
+  border-radius: 3px;
+  background: #fff;
+  color: #2f3a4d;
+  font-size: 12px;
+}
+
+.filter-group select {
+  min-width: 185px;
+}
+
+.absent-table-wrapper {
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+}
+
+.absent-table-wrapper table {
+  min-width: 1050px;
+}
+
+.absent-table-wrapper thead th {
+  background: #f7f8fa;
+  color: #6d7480;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 12px;
+}
+
+.absent-table-wrapper tbody td {
+  color: #344054;
+  border-bottom: 1px solid #edf0f4;
+  line-height: 1.25;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.status-allowed,
+.status-denied,
+.status-pending,
+.status-handled,
+.status-transferred {
+  font-weight: 800;
+}
+
+.status-allowed,
+.status-handled {
+  color: #155dfc;
+}
+
+.status-denied {
+  color: #b42318;
+}
+
+.status-pending {
+  color: #0a8f08;
+}
+
+.status-transferred {
+  color: #f47b20;
+}
+
+@media (max-width: 900px) {
+  .absent-panel {
+    padding: 16px 12px 36px;
+  }
+
+  .filter-group {
+    width: 100%;
+  }
+}

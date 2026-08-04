@@ -1,0 +1,261 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Chi tiết ca thi - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/exam_session_detail.css' %}">
+  <script defer src="{% static 'HTKT/js/exam_session_detail.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="content detail-content">
+    {% if request.GET.saved %}
+      <div class="save-alert">Dữ liệu ca thi đã được lưu vào hệ thống.</div>
+    {% endif %}
+    <div class="page-title-row">
+      <a class="back-arrow" href="{% url 'exam_session_list' %}">&#8592;</a>
+      <span class="page-title">Chi tiết ca thi</span>
+    </div>
+    <div class="page-subtitle">Chi tiết thông tin ca thi</div>
+
+    <div class="card">
+      <div class="card-title">Thông tin chung</div>
+      <div class="info-grid">
+        <div class="info-col">
+          <div class="info-row"><span class="info-label">Tên học phần:</span><span class="info-value">{{ hoc_phan.ma_hoc_phan }} - {{ hoc_phan.ten_hoc_phan }}</span></div>
+          <div class="info-row"><span class="info-label">Mã ca thi:</span><span class="info-value">{{ ca_thi.ma_ca_thi }}</span></div>
+          <div class="info-row"><span class="info-label">Kỳ thi:</span><span class="info-value">{{ hoc_ky.ten_hoc_ky }} ({{ hoc_ky.nam_hoc }})</span></div>
+          <div class="info-row"><span class="info-label">Ngày thi:</span><span class="info-value">{{ ca_thi.lich_thi.ngay_thi|date:"d/m/Y" }}</span></div>
+          <div class="info-row"><span class="info-label">Trạng thái:</span><span class="info-value {{ status_class }}">{{ status_text }}</span></div>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-col">
+          <div class="info-row"><span class="info-label">Thời gian bắt đầu:</span><span class="info-value">{{ ca_thi.gio_bat_dau|time:"H:i" }}</span></div>
+          <div class="info-row"><span class="info-label">Thời gian kết thúc:</span><span class="info-value">{{ ca_thi.gio_ket_thuc|time:"H:i" }}</span></div>
+          <div class="info-row"><span class="info-label">Phòng thi:</span><span class="info-value">{{ ca_thi.phong.ten_phong }}</span></div>
+          <div class="info-row"><span class="info-label">Giám thị 1:</span><span class="info-value">{{ giang_thi_1 }}</span></div>
+          <div class="info-row"><span class="info-label">Giám thị 2:</span><span class="info-value">{{ giang_thi_2 }}</span></div>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-col">
+          <div class="info-row"><span class="info-label">Tổng số sinh viên:</span><span class="info-value">{{ total_students }}</span></div>
+          <div class="info-row"><span class="info-label">Vắng thi:</span><span class="info-value">{{ absent_count }}</span></div>
+          <div class="info-row"><span class="info-label">Dự thi:</span><span class="info-value">{{ attended_count }}</span></div>
+          <div class="info-row"><span class="info-label">Vi phạm quy chế:</span><span class="info-value">{{ violation_count }}</span></div>
+          <div class="info-row"><span class="info-label">Số bài thi thu về:</span><span class="info-value">{{ collected_exam_count }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <form id="complete-exam-form" method="post">
+      {% csrf_token %}
+    <div class="card">
+      <div class="handover-title">Biên bản bàn giao bài thi</div>
+      <div class="handover-grid">
+        <div class="handover-card">
+          <div class="handover-card-title">TÌNH HÌNH SINH VIÊN</div>
+          <div class="handover-field"><span>Số lượng thí sinh dự thi:</span><input type="text" name="sl_du_thi" value="{{ bien_ban.sl_du_thi|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Số lượng thí sinh vắng thi:</span><input type="text" name="sl_vang_thi" value="{{ bien_ban.sl_vang_thi|default_if_none:'-' }}"></div>
+        </div>
+        <div class="handover-card">
+          <div class="handover-card-title">TÌNH HÌNH XỬ LÝ VI PHẠM</div>
+          <div class="handover-field"><span>Số lượng thí sinh đình chỉ, không cho thi:</span><input type="text" name="diem_cham_khong_cho_thi" value="{{ bien_ban.diem_cham_khong_cho_thi|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Số lượng thí sinh bị khiển trách:</span><input type="text" name="khien_trach" value="{{ bien_ban.khien_trach|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Số lượng thí sinh bị cảnh cáo:</span><input type="text" name="canh_cao" value="{{ bien_ban.canh_cao|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Số lượng thí sinh bị đình chỉ thi:</span><input type="text" name="dinh_chi" value="{{ bien_ban.dinh_chi|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Xử lý khác:</span><input type="text" name="xu_ly_khac" value="{{ bien_ban.xu_ly_khac|default_if_none:'-' }}"></div>
+        </div>
+        <div class="handover-card">
+          <div class="handover-card-title">TÌNH HÌNH SỨC KHỎE</div>
+          <div class="handover-field"><span>Xử lý cho thuốc tại chỗ:</span><input type="text" name="cho_thuoc_tai_cho" value="{{ bien_ban.cho_thuoc_tai_cho|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Đi bệnh viện, vẫn thi tiếp:</span><input type="text" name="di_benh_vien_van_thi" value="{{ bien_ban.di_benh_vien_van_thi|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Đi bệnh viện, bỏ thi:</span><input type="text" name="di_benh_vien_bo_thi" value="{{ bien_ban.di_benh_vien_bo_thi|default_if_none:'-' }}"></div>
+        </div>
+        <div class="handover-card">
+          <div class="handover-card-title">BÀN GIAO BÀI THI</div>
+          <div class="handover-field"><span>Số lượng bài thi:</span><input type="text" name="so_luong_bai_thi" value="{{ bien_ban.so_luong_bai_thi|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Số lượng tờ giấy thi:</span><input type="text" name="so_luong_to_giay_thi" value="{{ bien_ban.so_luong_to_giay_thi|default_if_none:'-' }}"></div>
+          <div class="handover-field"><span>Số lượng bài thi bị thất lạc:</span><input type="text" name="so_luong_bai_thi_that_lac" value="{{ bien_ban.so_luong_bai_thi_that_lac|default_if_none:'-' }}"></div>
+        </div>
+        <div class="handover-card">
+          <div class="handover-card-title">XỬ LÝ KHÁC</div>
+          <div class="handover-field"><span>Số lượng thí sinh trên máy tính gặp sự cố kỹ thuật không thể khắc phục</span><input type="text" name="su_co_thi_may" value="{{ bien_ban.su_co_thi_may|default_if_none:'-' }}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">Sinh viên vắng thi</span>
+        <button class="btn btn-primary" type="button" data-open-modal="absent">Thêm sinh viên vắng thi</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th><th>MÃ SỐ SINH VIÊN</th><th>TÊN SINH VIÊN</th><th>LỚP</th><th>GHI CHÚ</th><th></th>
+          </tr>
+        </thead>
+        <tbody data-absent-body>
+          {% for row in absent_rows %}
+            <tr data-student-id="{{ row.ma_sinh_vien }}">
+              <td data-row-index>
+                {{ row.stt }}
+                <input type="hidden" name="absent_student_code" value="{{ row.ma_sinh_vien }}">
+                <input type="hidden" name="absent_note" value="{{ row.ghi_chu }}">
+              </td><td>{{ row.ma_sinh_vien }}</td><td>{{ row.ho_ten }}</td><td>{{ row.lop }}</td><td>{{ row.ghi_chu }}</td>
+              <td><button class="remove-icon" type="button" data-remove-row>×</button></td>
+            </tr>
+          {% empty %}
+            <tr data-empty-row><td class="empty-row" colspan="6">Chưa có sinh viên vắng thi.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">Biên bản vi phạm quy chế</span>
+        <button class="btn btn-primary" type="button" data-open-modal="violation">Thêm sinh viên vi phạm</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th><th>MÃ SỐ SINH VIÊN</th><th>TÊN SINH VIÊN</th><th>LỚP</th>
+            <th>NỘI DUNG VI PHẠM</th><th>TANG VẬT VI PHẠM</th><th>MỨC XỬ PHẠT</th><th></th>
+          </tr>
+        </thead>
+        <tbody data-violation-body>
+          {% for row in violation_rows %}
+            <tr data-student-id="{{ row.ma_sinh_vien }}">
+              <td data-row-index>
+                {{ row.stt }}
+                <input type="hidden" name="violation_student_code" value="{{ row.ma_sinh_vien }}">
+                <input type="hidden" name="violation_content" value="{{ row.noi_dung }}">
+                <input type="hidden" name="violation_evidence" value="{{ row.tang_vat }}">
+                <input type="hidden" name="violation_penalty" value="{{ row.ma_cau_hinh_vi_pham }}">
+              </td><td>{{ row.ma_sinh_vien }}</td><td>{{ row.ho_ten }}</td><td>{{ row.lop }}</td>
+              <td class="text-left">{{ row.noi_dung }}</td><td>{{ row.tang_vat }}</td><td>{{ row.muc_xu_phat }}</td>
+              <td><button class="remove-icon" type="button" data-remove-row>×</button></td>
+            </tr>
+          {% empty %}
+            <tr data-empty-row><td class="empty-row" colspan="8">Chưa có biên bản vi phạm quy chế.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="complete-exam-actions">
+      <button class="complete-exam-button" type="submit">Hoàn thành ca thi</button>
+    </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop" data-modal="absent" aria-hidden="true">
+    <div class="modal absent-modal">
+      <div class="modal-header absent-modal-header">
+        <h2>Thêm sinh viên vắng thi</h2>
+        <button class="modal-close" type="button" data-close-modal>×</button>
+      </div>
+      <div class="absent-modal-body">
+        <div class="absent-note">
+          <span class="absent-note-icon">!</span>
+          <span>Chọn sinh viên và nhập ghi chú vắng thi</span>
+        </div>
+        <div class="absent-toolbar">
+          <div class="absent-search">
+            <input type="text" placeholder="Tìm kiếm nhanh bằng mã số hoặc tên sinh viên." data-absent-search>
+            <span>⌕</span>
+          </div>
+          <button class="absent-add-btn" type="button" data-add-absent>Thêm vào danh sách</button>
+        </div>
+        <div class="absent-table-wrap">
+          <table class="absent-picker-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>MÃ SINH VIÊN</th>
+                <th>TÊN SINH VIÊN</th>
+                <th>LỚP</th>
+                <th>GHI CHÚ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for student in student_options %}
+                <tr data-absent-option data-search="{{ student.ma_sinh_vien }} {{ student.ho_ten }}">
+                  <td>{{ forloop.counter }}</td>
+                  <td>{{ student.ma_sinh_vien }}</td>
+                  <td>{{ student.ho_ten }}</td>
+                  <td>{{ student.lop }}</td>
+                  <td><input class="absent-note-input" type="text" placeholder="Nhập ghi chú" data-absent-note></td>
+                  <td>
+                    <input class="absent-checkbox" type="checkbox" value="{{ student.ma_sinh_vien }}" data-code="{{ student.ma_sinh_vien }}" data-name="{{ student.ho_ten }}" data-class-name="{{ student.lop }}">
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td class="empty-row" colspan="6">Chưa có sinh viên dự thi.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" data-modal="violation" aria-hidden="true">
+    <div class="modal violation-modal">
+      <div class="modal-header absent-modal-header">
+        <h2>Thêm sinh viên vi phạm quy chế thi</h2>
+        <button class="modal-close" type="button" data-close-modal>×</button>
+      </div>
+      <div class="violation-modal-body">
+        <div class="absent-note violation-note">
+          <span class="absent-note-icon">!</span>
+          <span>Nhập mã số sinh viên vào ô, hệ thống tự tra cứu sinh viên.</span>
+        </div>
+        <div class="violation-student-grid">
+          <div class="violation-field">
+            <label for="violation-student-code">Mã số sinh viên</label>
+            <input id="violation-student-code" type="text" data-violation-student-code>
+          </div>
+          <div class="violation-field">
+            <label for="violation-student-name">Tên sinh viên</label>
+            <input id="violation-student-name" type="text" data-violation-student-name readonly>
+          </div>
+          <div class="violation-field">
+            <label for="violation-student-class">Lớp</label>
+            <input id="violation-student-class" type="text" data-violation-student-class readonly>
+          </div>
+          <div class="violation-field">
+            <label for="violation-penalty">Mức xử phạt</label>
+            <select id="violation-penalty" data-violation-penalty>
+              {% for violation in violation_options %}
+                <option value="{{ violation.ma_cau_hinh_vi_pham }}" data-content="{{ violation.ten_vi_pham }}" data-penalty="{{ violation.muc_xu_phat_tuyet_doi|default:violation.muc_xu_phat_tuong_doi }}">{{ violation.ten_vi_pham }}</option>
+              {% empty %}
+                <option value="" data-content="-" data-penalty="-">-</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="violation-full-field">
+          <label for="violation-content">Nội dung vi phạm</label>
+          <input id="violation-content" type="text" placeholder="Nhập nội dung..." data-violation-content>
+        </div>
+        <div class="violation-full-field">
+          <label for="violation-evidence">Tang vật thu giữ</label>
+          <input id="violation-evidence" type="text" placeholder="Nhập nội dung..." data-violation-evidence>
+        </div>
+        <div class="violation-submit-row">
+          <button class="absent-add-btn violation-add-btn" type="button" data-add-violation>Thêm vào danh sách</button>
+        </div>
+      </div>
+      <div class="violation-students-data" hidden>
+        {% for student in student_options %}
+          <span data-violation-student data-code="{{ student.ma_sinh_vien }}" data-name="{{ student.ho_ten }}" data-class-name="{{ student.lop }}"></span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

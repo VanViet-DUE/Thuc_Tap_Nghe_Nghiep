@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}VN-UK{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'HTKT/css/base.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <img class="logo-img" src="{% static 'Picture/Logo.png' %}" alt="VN-UK">
+    </div>
+    <div class="header-right">
+      <div class="user">👤 Võ Văn Việt</div>
+      <div class="header-actions">
+        <span class="exam-key">🔑 {% if is_giang_vien %}Giảng viên{% elif is_chuyen_vien_he_thong %}Chuyên viên hệ thống{% elif is_khao_thi %}Khảo thí{% else %}Thư ký coi thi{% endif %}</span>
+        <a class="logout-btn" href="{% url 'logout' %}">ĐĂNG XUẤT</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a class="nav-item {% if active_nav == 'home' %}active{% endif %}" href="{% url 'login_home' %}">Trang chủ</a>
+    {% if is_khao_thi %}
+      <a class="nav-item {% if active_nav == 'absent_students' %}active{% endif %}" href="{% url 'absent_student_list' %}">Quản lý sinh viên vắng thi</a>
+      <div class="nav-dropdown">
+        <button class="nav-item nav-dropdown-toggle {% if active_nav == 'final_score' %}active{% endif %}" type="button">Nhập điểm kết thúc học phần ▾</button>
+        <div class="nav-dropdown-menu">
+          <a href="{% url 'final_score_entry' %}">Theo số báo danh</a>
+          <a href="{% url 'final_score_by_phach_entry' %}">Theo phách</a>
+        </div>
+      </div>
+    {% endif %}
+    {% if is_chuyen_vien_he_thong %}
+      <div class="nav-dropdown">
+        <button class="nav-item nav-dropdown-toggle {% if active_nav == 'system_config' %}active{% endif %}" type="button">Quản lý cấu hình ▾</button>
+        <div class="nav-dropdown-menu">
+          <a href="{% url 'component_score_time_config' %}">Cấu hình thời gian nhập điểm</a>
+          <a href="{% url 'grade_column_weight_config' %}">Cấu hình cột điểm và trọng số</a>
+          <a href="{% url 'violation_penalty_config' %}">Cấu hình mức xử phạt vi phạm</a>
+        </div>
+      </div>
+    {% endif %}
+    {% if is_giang_vien %}
+      <a class="nav-item {% if active_nav == 'component_score' %}active{% endif %}" href="{% url 'component_score_entry' %}">Quản lý điểm thành phần</a>
+      <div class="nav-dropdown">
+        <button class="nav-item nav-dropdown-toggle {% if active_nav == 'final_score' %}active{% endif %}" type="button">Nhập điểm kết thúc học phần ▾</button>
+        <div class="nav-dropdown-menu">
+          <a href="{% url 'final_score_entry' %}">Theo số báo danh</a>
+          <a href="{% url 'final_score_by_phach_entry' %}">Theo phách</a>
+        </div>
+      </div>
+    {% endif %}
+    {% if is_thu_ky_coi_thi %}
+      <a class="nav-item {% if active_nav == 'exam_sessions' %}active{% endif %}" href="{% url 'exam_session_list' %}">Quản lý ca thi</a>
+      <a class="nav-item {% if active_nav == 'staff_attendance' %}active{% endif %}" href="{% url 'exam_staff_attendance' %}">Điểm danh cán bộ coi thi</a>
+    {% endif %}
+  </div>
+
+  {% block content %}{% endblock %}
+
+  <div class="footer">@By_VanViet</div>
+  {% block extra_body %}{% endblock %}
+</body>
+</html>

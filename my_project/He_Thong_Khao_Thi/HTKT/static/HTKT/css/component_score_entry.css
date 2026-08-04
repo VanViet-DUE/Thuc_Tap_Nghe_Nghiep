@@ -1,0 +1,456 @@
+.score-entry-content {
+  padding: 18px 18px 20px;
+}
+
+.score-message {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border: 1px solid #b7dfc4;
+  border-radius: 4px;
+  background: #edf8ef;
+  color: #2e7d32;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.score-layout {
+  display: grid;
+  grid-template-columns: 410px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.class-panel,
+.student-panel {
+  background: #fff;
+  border: 1px solid #dfe3ea;
+  border-radius: 6px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.12);
+}
+
+.panel-title {
+  margin-bottom: 16px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 54px;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.score-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.score-group label {
+  color: #98a2b3;
+  font-size: 11px;
+}
+
+.score-group input,
+.score-group select {
+  width: 100%;
+  height: 30px;
+  padding: 5px 8px;
+  border: 1px solid #cfd5df;
+  border-radius: 3px;
+  background: #fff;
+  color: #344054;
+  font-size: 12px;
+}
+
+.view-button,
+.save-score-button {
+  height: 30px;
+  border: 0;
+  border-radius: 3px;
+  background: #a72732;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.view-button {
+  width: 54px;
+}
+
+.class-table,
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.class-table th,
+.score-table th {
+  padding: 9px 6px;
+  background: #f7f8fa;
+  color: #667085;
+  border-bottom: 1px solid #d8dde5;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.class-table td,
+.score-table td {
+  padding: 9px 6px;
+  border-bottom: 1px solid #edf0f4;
+  color: #344054;
+  text-align: center;
+}
+
+.class-table tbody tr {
+  cursor: pointer;
+}
+
+.class-table tbody tr.is-selected {
+  background: #f3f6fb;
+}
+
+.student-toolbar {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.2fr) minmax(155px, 0.8fr) minmax(155px, 0.8fr) 110px 110px 86px;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.search-box {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid #cfd5df;
+  border-radius: 3px;
+}
+
+.search-box input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  font-size: 12px;
+}
+
+.readonly-group {
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+}
+
+.readonly-group label {
+  white-space: nowrap;
+}
+
+.readonly-group input {
+  min-width: 0;
+  background: #f7f8fa;
+}
+
+.toolbar-button {
+  height: 30px;
+  width: 110px;
+  border: 1px solid #d0d5dd;
+  border-radius: 3px;
+  background: #fff;
+  color: #344054;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.save-score-button {
+  width: 86px;
+}
+
+.score-table-wrapper {
+  max-height: 440px;
+  overflow: auto;
+}
+
+.student-name {
+  text-align: left !important;
+}
+
+.score-input {
+  width: 48px;
+  height: 24px;
+  padding: 3px 5px;
+  border: 1px solid #d0d5dd;
+  border-radius: 3px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.note-input {
+  width: 130px;
+  height: 24px;
+  padding: 3px 6px;
+  border: 1px solid #d0d5dd;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.download-frame {
+  display: none;
+}
+
+.excel-success-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(242, 242, 242, 0.82);
+  z-index: 60;
+}
+
+.excel-success-overlay.is-open {
+  display: flex;
+}
+
+.excel-success-modal {
+  position: relative;
+  width: 495px;
+  max-width: calc(100% - 32px);
+  min-height: 305px;
+  padding: 28px 28px 24px;
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+}
+
+.excel-success-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  border: 0;
+  background: transparent;
+  color: #0b0b0b;
+  font-size: 38px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.excel-success-icon {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #61ce7a, #189d91);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+.excel-success-modal h2 {
+  margin-bottom: 10px;
+  color: #0b0b0b;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.excel-success-modal p {
+  margin-bottom: 22px;
+  color: #4b5563;
+  font-size: 16px;
+}
+
+.excel-file-name {
+  min-height: 22px;
+  margin-bottom: 34px;
+  color: #0b57ff;
+  font-size: 16px;
+  word-break: break-word;
+}
+
+.excel-close-button {
+  width: 108px;
+  height: 38px;
+  border: 0;
+  border-radius: 4px;
+  background: #a72732;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.excel-upload-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(242, 242, 242, 0.82);
+  z-index: 65;
+}
+
+.excel-upload-overlay.is-open {
+  display: flex;
+}
+
+.excel-upload-modal {
+  position: relative;
+  width: 540px;
+  max-width: calc(100% - 32px);
+  padding: 10px 22px 20px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.excel-upload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.excel-upload-header h2 {
+  color: #0b0b0b;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.excel-upload-close {
+  border: 0;
+  background: transparent;
+  color: #0b0b0b;
+  font-size: 36px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.excel-drop-zone {
+  min-height: 172px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px dashed #0b0b0b;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.upload-icon {
+  width: 58px;
+  height: 58px;
+  display: block;
+  color: #4f7fe8;
+}
+
+.upload-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.excel-drop-zone strong {
+  color: #0b0b0b;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.excel-drop-zone span {
+  color: #7b8494;
+  font-size: 14px;
+}
+
+.choose-file-button {
+  padding: 8px 14px;
+  border: 1px solid #9ca3af;
+  border-radius: 3px;
+  background: #fff;
+  color: #0b0b0b !important;
+  font-size: 13px !important;
+  font-weight: 700;
+}
+
+.excel-drop-zone small {
+  color: #7b8494;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.excel-file-input {
+  display: none;
+}
+
+.upload-notice {
+  margin-top: 8px;
+  min-height: 66px;
+}
+
+.excel-upload-error,
+.excel-upload-success {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.excel-upload-error {
+  border: 1px solid #e3a3a9;
+  background: #fff1f2;
+  color: #9f1d2b;
+}
+
+.excel-upload-success {
+  border: 1px solid #b7dfc4;
+  background: #edf8ef;
+  color: #2e7d32;
+}
+
+.excel-upload-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 22px;
+  margin-top: 14px;
+}
+
+.cancel-upload-button,
+.upload-submit-button {
+  width: 88px;
+  height: 38px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cancel-upload-button {
+  border: 1px solid #aeb5c0;
+  background: #fff;
+  color: #0b0b0b;
+}
+
+.upload-submit-button {
+  border: 0;
+  background: #a72732;
+  color: #fff;
+}
+
+@media (max-width: 1100px) {
+  .score-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .student-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

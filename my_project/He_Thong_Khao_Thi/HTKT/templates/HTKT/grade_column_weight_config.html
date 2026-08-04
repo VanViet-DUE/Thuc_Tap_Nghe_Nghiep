@@ -1,0 +1,95 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Cấu hình cột điểm và trọng số - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/grade_column_weight_config.css' %}">
+  <script defer src="{% static 'HTKT/js/grade_column_weight_config.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="content grade-config-content">
+    <div class="page-title">Cấu hình cột điểm và trọng số cột điểm của học phần</div>
+    <div class="page-subtitle">Quản lý cột điểm và trọng số của từng cột điểm</div>
+
+    <form class="grade-card" method="post" id="grade-config-form">
+      {% csrf_token %}
+      <div class="section-title">1. Thông tin học phần</div>
+      {% if error %}
+        <div class="grade-error">{{ error }}</div>
+      {% endif %}
+      <div class="course-grid">
+        <div class="grade-group">
+          <label for="hoc_phan">Mã học phần</label>
+          <select id="hoc_phan" name="hoc_phan" required>
+            {% for hoc_phan in hoc_phan_options %}
+              <option value="{{ hoc_phan.ma_hoc_phan }}" data-course-name="{{ hoc_phan.ma_hoc_phan }} - {{ hoc_phan.ten_hoc_phan }}" {% if form_data.hoc_phan == hoc_phan.ma_hoc_phan %}selected{% endif %}>{{ hoc_phan.ma_hoc_phan }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grade-group">
+          <label>Tên học phần</label>
+          <input id="course-name-display" type="text" value="" readonly>
+        </div>
+        <div class="grade-group">
+          <label for="thoi_han_bat_dau_nhap">Thời hạn bắt đầu nhập học</label>
+          <input id="thoi_han_bat_dau_nhap" name="thoi_han_bat_dau_nhap" type="date" value="{{ form_data.thoi_han_bat_dau_nhap|default:'2026-08-01' }}" required>
+        </div>
+        <div class="grade-group">
+          <label for="ten_phien_ban">Tên phiên bản</label>
+          <input id="ten_phien_ban" name="ten_phien_ban" type="text" value="{{ form_data.ten_phien_ban|default:'Cấu hình số 232/ĐA 2025' }}" required>
+        </div>
+        <button class="save-button" type="submit">Lưu cấu hình</button>
+      </div>
+    </form>
+
+    <div class="grade-card">
+      <div class="section-title">2. Cấu hình cột điểm và trọng số</div>
+      <div class="table-wrapper grade-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" aria-label="Chọn tất cả"></th>
+              <th>STT</th>
+              <th>CỘT ĐIỂM</th>
+              <th>TRỌNG SỐ (100%)</th>
+              <th>MÔ TẢ</th>
+              <th>THAO TÁC</th>
+            </tr>
+          </thead>
+          <tbody id="grade-column-body" form="grade-config-form">
+            <tr class="default-row">
+              <td><input type="checkbox" aria-label="Chọn cột điểm"></td>
+              <td>1</td>
+              <td>Cuối Kỳ</td>
+              <td><input class="weight-input" type="number" name="final_weight" min="0" max="100" value="{{ form_data.final_weight|default:'60' }}" form="grade-config-form"></td>
+              <td><input class="description-input" type="text" name="final_description" value="{{ form_data.final_description|default:'Điểm kết thúc học phần của sinh viên' }}" form="grade-config-form"></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" aria-label="Chọn cột điểm"></td>
+              <td>2</td>
+              <td><input class="column-name-input" type="text" name="column_name" value="Chuyên cần" form="grade-config-form"></td>
+              <td><input class="weight-input" type="number" name="column_weight" min="0" max="100" value="10" form="grade-config-form"></td>
+              <td><input class="description-input" type="text" name="column_description" value="Điểm chuyên cần của sinh viên" form="grade-config-form"></td>
+              <td><button class="remove-row" type="button" aria-label="Xóa cột điểm">⌫</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="add-column-button" id="add-grade-column" type="button">+ Thêm cột điểm</button>
+
+      <div class="notice">
+        <span class="notice-icon">!</span>
+        <div>
+          <strong>Lưu ý:</strong>
+          <p>Tổng trọng số của tất cả cột điểm phải bằng 100%.</p>
+          <p>Trọng số phải là số nguyên</p>
+          <p>Cột điểm cuối kỳ là mặc định không thể xóa</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

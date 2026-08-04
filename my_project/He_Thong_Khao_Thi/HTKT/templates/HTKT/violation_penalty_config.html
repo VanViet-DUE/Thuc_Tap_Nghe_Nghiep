@@ -1,0 +1,80 @@
+{% extends 'HTKT/base.html' %}
+{% load static %}
+
+{% block title %}Cấu hình xử phạt vi phạm quy chế - VN-UK{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'HTKT/css/violation_penalty_config.css' %}">
+  <script defer src="{% static 'HTKT/js/violation_penalty_config.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+  <div class="content penalty-content">
+    <div class="penalty-title-row">
+      <div>
+        <div class="page-title">Cấu hình xử phạt vi phạm quy chế thi</div>
+        <div class="page-subtitle">Bảng quy đổi mức xử phạt sinh viên vi phạm quy chế</div>
+      </div>
+      <button class="save-button" type="submit" form="penalty-form">Lưu cấu hình</button>
+    </div>
+
+    <form class="penalty-card" id="penalty-form" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save">
+      <div class="section-title">Cấu Hình</div>
+      {% if error %}
+        <div class="penalty-error">{{ error }}</div>
+      {% endif %}
+
+      <div class="table-wrapper penalty-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" aria-label="Chọn tất cả"></th>
+              <th>STT</th>
+              <th>TÊN MỨC VI PHẠM</th>
+              <th>MỨC XỬ PHẠT(%)</th>
+              <th>MỨC XỬ PHẠT ĐIỂM</th>
+              <th>MÔ TẢ</th>
+              <th>THAO TÁC</th>
+            </tr>
+          </thead>
+          <tbody id="penalty-body">
+            {% for row in penalty_rows %}
+              <tr>
+                <td><input type="checkbox" aria-label="Chọn mức xử phạt"></td>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                  <input type="hidden" name="penalty_id" value="{{ row.ma_cau_hinh_vi_pham }}">
+                  <input class="violation-name-input" type="text" name="violation_name" value="{{ row.ten_vi_pham }}">
+                </td>
+                <td><input class="penalty-number-input" type="number" name="relative_penalty" min="0" max="100" value="{{ row.muc_xu_phat_tuong_doi|default:'' }}"></td>
+                <td><input class="penalty-number-input" type="number" name="absolute_penalty" min="0" max="10" value="{{ row.muc_xu_phat_tuyet_doi|default:'' }}"></td>
+                <td><input class="penalty-description-input" type="text" name="description" value="{{ row.mo_ta|default:'' }}"></td>
+                <td>
+                  <button class="remove-row" type="button" aria-label="Xóa mức xử phạt" data-delete-penalty data-penalty-id="{{ row.ma_cau_hinh_vi_pham }}"></button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <button class="add-penalty-button" id="add-penalty-row" type="button">+ Thêm mức xử phạt</button>
+
+      <div class="notice">
+        <span class="notice-icon">!</span>
+        <div>
+          <strong>Lưu ý:</strong>
+          <p>1 mức vi phạm chỉ được quy định một mức xử phạt: xử phạt theo hệ số tương đối %, hoặc xử phạt theo mức điểm cố định.</p>
+        </div>
+      </div>
+    </form>
+
+    <form id="delete-penalty-form" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete">
+      <input type="hidden" name="penalty_id" id="delete-penalty-id">
+    </form>
+  </div>
+{% endblock %}
